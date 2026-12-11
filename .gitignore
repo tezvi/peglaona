@@ -1,7 +1,39 @@
+# Gradle
 .gradle/
-.idea/
 build/
 **/build/
-local.properties
+
+# Android
+/local.properties
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Android signing and release artifacts
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
+/app/release/
+/app/*/release/
+
+# Android Studio / IntelliJ
+.idea/
 *.iml
+
+# Kotlin
+/.kotlin/
+
+# OS-specific files
 .DS_Store
+Thumbs.db
+
+# Editor and temporary files
+*.swp
+*~
