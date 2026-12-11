@@ -66,6 +66,17 @@ android {
     }
 }
 
+android.applicationVariants.configureEach {
+    val variantVersionName = versionName
+    val variantBuildType = buildType.name
+
+    outputs.configureEach {
+        val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+        outputImpl.outputFileName =
+            "peglaona-app-$variantBuildType-$variantVersionName.apk"
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
 
