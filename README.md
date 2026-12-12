@@ -36,30 +36,30 @@ to the broadcaster's stream host.
 
 ## Screens
 
-| Browse and filters | Station details |
-| --- | --- |
-| <img src="docs/screenshots/browse-stations.png" alt="Peglaona station browser" width="300"> | <img src="docs/screenshots/station-details.png" alt="Peglaona station details" width="300"> |
+| Browse and filters                                                                                                                   | Station details                                                                                                                 |
+|--------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| <img src="docs/screenshots/browse-stations.png" alt="Peglaona station browser" width="300">                                          | <img src="docs/screenshots/station-details.png" alt="Peglaona station details" width="300">                                     |
 | Search a bounded catalog, filter by country or genre, inspect stream details, and use the alphabet rail to move through the results. | Review a station's identity, tags, playback controls, favorites state, and expandable technical and local-activity information. |
 
-| Advanced filters | Favorites |
-| --- | --- |
-| <img src="docs/screenshots/browse-advanced-filters.png" alt="Peglaona advanced station filters" width="300"> | <img src="docs/screenshots/favorites.png" alt="Peglaona favorite stations" width="300"> |
+| Advanced filters                                                                                                                  | Favorites                                                                                    |
+|-----------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| <img src="docs/screenshots/browse-advanced-filters.png" alt="Peglaona advanced station filters" width="300">                      | <img src="docs/screenshots/favorites.png" alt="Peglaona favorite stations" width="300">      |
 | Narrow results by region, language, codec, bitrate, votes, clicks, stream type, transport health, artwork, HTTPS, and sort order. | Keep a device-local collection of favorite stations, search it, and start a random favorite. |
 
-| Listening history | Most Played |
-| --- | --- |
-| <img src="docs/screenshots/history.png" alt="Peglaona listening history" width="300"> | <img src="docs/screenshots/most-played.png" alt="Peglaona most played stations" width="300"> |
+| Listening history                                                                              | Most Played                                                                                       |
+|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| <img src="docs/screenshots/history.png" alt="Peglaona listening history" width="300">          | <img src="docs/screenshots/most-played.png" alt="Peglaona most played stations" width="300">      |
 | Revisit previously played stations and clear local play statistics without removing Favorites. | Rank previously played stations by local listening activity for quick access to frequent choices. |
 
-| Settings | Catalog synchronization |
-| --- | --- |
-| <img src="docs/screenshots/settings-overview.png" alt="Peglaona settings" width="300"> | <img src="docs/screenshots/catalog-sync-progress.png" alt="Peglaona catalog synchronization progress" width="300"> |
-| Select catalog providers, set refresh limits, configure appearance and sound, and manage local backup and privacy information. | Follow overall and per-provider progress, merge statistics, the current station, and cancellation controls. |
+| Settings                                                                                                                       | Catalog synchronization                                                                                            |
+|--------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| <img src="docs/screenshots/settings-overview.png" alt="Peglaona settings" width="300">                                         | <img src="docs/screenshots/catalog-sync-progress.png" alt="Peglaona catalog synchronization progress" width="300"> |
+| Select catalog providers, set refresh limits, configure appearance and sound, and manage local backup and privacy information. | Follow overall and per-provider progress, merge statistics, the current station, and cancellation controls.        |
 
-| Settings sync status | Equalizer and sound effects |
-| --- | --- |
+| Settings sync status                                                                                        | Equalizer and sound effects                                                                                      |
+|-------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
 | <img src="docs/screenshots/settings-sync-status.png" alt="Peglaona catalog status in settings" width="300"> | <img src="docs/screenshots/equalizer-sound-settings.png" alt="Peglaona equalizer and sound effects" width="300"> |
-| See the latest catalog job and provider status from Settings after scrolling past the main controls. | Adjust a five-band equalizer, choose or save presets, and tune bass boost, virtualizer, and loudness gain. |
+| See the latest catalog job and provider status from Settings after scrolling past the main controls.        | Adjust a five-band equalizer, choose or save presets, and tune bass boost, virtualizer, and loudness gain.       |
 
 ### About
 

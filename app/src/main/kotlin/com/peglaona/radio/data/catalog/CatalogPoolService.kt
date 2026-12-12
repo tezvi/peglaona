@@ -1,12 +1,12 @@
 package com.peglaona.radio.data.catalog
 
 import androidx.room.withTransaction
-import com.peglaona.radio.data.local.CatalogSyncStatus
 import com.peglaona.radio.data.local.CatalogOptionEntity
 import com.peglaona.radio.data.local.CatalogOptionSanitizer
 import com.peglaona.radio.data.local.CatalogOptionType
 import com.peglaona.radio.data.local.CatalogProviderProgressEntity
 import com.peglaona.radio.data.local.CatalogProviderSyncStatus
+import com.peglaona.radio.data.local.CatalogSyncStatus
 import com.peglaona.radio.data.local.PeglaonaDatabase
 import com.peglaona.radio.data.local.StationEntity
 import com.peglaona.radio.data.local.StationSourceEntity
@@ -22,10 +22,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.ConcurrentHashMap
 
 @Singleton
 class CatalogPoolService @Inject constructor(
@@ -125,7 +125,8 @@ class CatalogPoolService @Inject constructor(
                         throw CancellationException("Catalog pooling cancelled")
                     } catch (failure: Exception) {
                         val failedCount = failed.incrementAndGet()
-                        val failureMessage = "${provider.id}: ${failure.message ?: failure.javaClass.simpleName}"
+                        val failureMessage =
+                            "${provider.id}: ${failure.message ?: failure.javaClass.simpleName}"
                         failureMessages[provider.id] = failureMessage
                         updateProvider(
                             jobId,
@@ -139,7 +140,8 @@ class CatalogPoolService @Inject constructor(
                             id = jobId,
                             status = CatalogSyncStatus.Running.name,
                             failedProviders = failedCount,
-                            errorMessage = failureMessages.values.sorted().joinToString("; ").take(480),
+                            errorMessage = failureMessages.values.sorted().joinToString("; ")
+                                .take(480),
                         )
                     }
                     database.catalogSyncDao().updateProgress(

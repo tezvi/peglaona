@@ -3,10 +3,10 @@ package com.peglaona.radio.data.repository
 import android.util.Log
 import com.peglaona.radio.core.common.AppError
 import com.peglaona.radio.core.common.AppResult
-import com.peglaona.radio.data.local.PeglaonaDatabase
 import com.peglaona.radio.data.local.CatalogOptionEntity
 import com.peglaona.radio.data.local.CatalogOptionSanitizer
 import com.peglaona.radio.data.local.CatalogOptionType
+import com.peglaona.radio.data.local.PeglaonaDatabase
 import com.peglaona.radio.data.local.SyncMetadataEntity
 import com.peglaona.radio.data.local.toDomain
 import com.peglaona.radio.data.local.toEntity
@@ -120,7 +120,10 @@ class RoomStationRepository @Inject constructor(
             tagCount = filter.tags.size,
         )
 
-    override suspend fun randomStation(filter: StationFilter): Station? =
+    override suspend fun randomStation(
+        filter: StationFilter,
+        excludedStationId: String?,
+    ): Station? =
         database.stationDao().randomStation(
             query = filter.query.trim().lowercase(),
             countries = filter.countries,
@@ -144,6 +147,7 @@ class RoomStationRepository @Inject constructor(
             minClicks = filter.minClicks,
             tags = filter.tags.joinToString(SELECTED_VALUES_SEPARATOR),
             tagCount = filter.tags.size,
+            excludedStationId = excludedStationId,
         )?.toDomain()
 
     override suspend fun pageStationsAt(

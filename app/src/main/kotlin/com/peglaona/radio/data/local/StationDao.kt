@@ -212,6 +212,7 @@ interface StationDao {
         """
         SELECT * FROM stations
         WHERE is_available = 1
+          AND (:excludedStationId IS NULL OR id != :excludedStationId)
           AND (:query = '' OR name_normalized LIKE '%' || :query || '%')
           AND (:countryCount = 0 OR country IN (:countries))
           AND (:stateCount = 0 OR region IN (:states))
@@ -287,6 +288,7 @@ interface StationDao {
         minClicks: Long?,
         tags: String,
         tagCount: Int,
+        excludedStationId: String?,
     ): StationEntity?
 
     @Query(

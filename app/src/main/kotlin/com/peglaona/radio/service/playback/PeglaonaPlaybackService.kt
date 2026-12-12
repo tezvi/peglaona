@@ -1,7 +1,11 @@
 package com.peglaona.radio.service.playback
 
-import android.content.Intent
 import android.app.PendingIntent
+import android.content.Intent
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
+import android.media.audiofx.LoudnessEnhancer
+import android.media.audiofx.Virtualizer
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -12,8 +16,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import com.peglaona.radio.R
 import com.peglaona.radio.MainActivity
+import com.peglaona.radio.R
 import com.peglaona.radio.data.repository.RoomPersonalStationRepository
 import com.peglaona.radio.domain.repository.PersonalStationRepository
 import com.peglaona.radio.domain.usecase.PlaybackSessionTracker
@@ -23,20 +27,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import android.media.audiofx.BassBoost
-import android.media.audiofx.Equalizer
-import android.media.audiofx.LoudnessEnhancer
-import android.media.audiofx.Virtualizer
-import kotlinx.coroutines.flow.collectLatest
 
 @AndroidEntryPoint
 class PeglaonaPlaybackService : MediaSessionService() {
-    @Inject lateinit var personalStationRepository: PersonalStationRepository
-    @Inject lateinit var soundSettingsRepository: SoundSettingsRepository
-    @Inject lateinit var streamMetadataStore: StreamMetadataStore
+    @Inject
+    lateinit var personalStationRepository: PersonalStationRepository
+    @Inject
+    lateinit var soundSettingsRepository: SoundSettingsRepository
+    @Inject
+    lateinit var streamMetadataStore: StreamMetadataStore
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val playbackTracker = PlaybackSessionTracker(

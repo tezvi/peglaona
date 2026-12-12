@@ -12,15 +12,15 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import com.peglaona.radio.domain.model.Station
+import com.peglaona.radio.domain.repository.SettingsRepository
 import com.peglaona.radio.domain.repository.StationRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,6 +29,7 @@ import javax.inject.Singleton
 class PlaybackManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val stationRepository: StationRepository,
+    private val settingsRepository: SettingsRepository,
     private val streamMetadataStore: StreamMetadataStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -47,6 +48,7 @@ class PlaybackManager @Inject constructor(
 
     fun play(station: Station) {
         streamMetadataStore.clear()
+        settingsRepository.setLastPlayedStationId(station.id)
         currentStation = station
         mutableState.value = PlaybackUiState(station, PlaybackStatus.Loading)
         pendingStation = station
@@ -112,6 +114,11 @@ class PlaybackManager @Inject constructor(
     }
 
     private fun startStation(station: Station) {
+        loadStation(station, autoplay = true)
+        scope.launch { stationRepository.recordStationClick(station.id) }
+    }
+
+    private fun loadStation(station: Station, autoplay: Boolean) {
         val streamUrl = station.resolvedStreamUrl ?: station.streamUrl
         val metadata = MediaMetadata.Builder()
             .setTitle(station.name)
@@ -127,20 +134,27 @@ class PlaybackManager @Inject constructor(
         controller?.apply {
             setMediaItem(mediaItem)
             prepare()
-            play()
+            if (autoplay) play() else pause()
         }
         pendingStation = null
-        scope.launch { stationRepository.recordStationClick(station.id) }
     }
 
     private fun restoreCurrentStation() {
         val mediaId = controller?.currentMediaItem?.mediaId
-        if (mediaId == null) {
-            updateState()
-            return
-        }
         scope.launch {
-            currentStation = stationRepository.getStation(mediaId)
+            val station = if (mediaId != null) {
+                stationRepository.getStation(mediaId)
+            } else {
+                settingsRepository.lastPlayedStationId()
+                    ?.let { stationRepository.getStation(it) }
+            }
+            if (station == null) {
+                updateState()
+                return@launch
+            }
+            currentStation = station
+            mutableState.value = PlaybackUiState(station = station)
+            if (mediaId == null) loadStation(station, autoplay = false)
             updateState()
         }
     }
@@ -152,6 +166,7 @@ class PlaybackManager @Inject constructor(
             player.playbackState == Player.STATE_BUFFERING -> {
                 if (player.isLoading) PlaybackStatus.Buffering else PlaybackStatus.Reconnecting
             }
+
             player.isPlaying -> PlaybackStatus.Playing
             player.playWhenReady -> PlaybackStatus.Loading
             player.playbackState == Player.STATE_READY -> PlaybackStatus.Paused

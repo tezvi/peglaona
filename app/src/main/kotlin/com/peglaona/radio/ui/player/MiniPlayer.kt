@@ -34,7 +34,9 @@ fun MiniPlayer(
     val station = state.station ?: return
     Surface(
         tonalElevation = 3.dp,
-        modifier = modifier.fillMaxWidth().clickable(onClick = onOpen),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

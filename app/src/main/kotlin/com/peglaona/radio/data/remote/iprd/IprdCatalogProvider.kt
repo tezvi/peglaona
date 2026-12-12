@@ -11,8 +11,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import javax.inject.Inject
 import java.io.InputStream
+import javax.inject.Inject
 
 class IprdCatalogProvider @Inject constructor(
     private val client: OkHttpClient,

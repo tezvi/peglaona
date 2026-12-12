@@ -39,7 +39,8 @@ class RadioStationMapperTest {
 
     @Test
     fun isolatesMalformedOptionalUrl() {
-        val mapped = RadioStationMapper.map(validStation(favicon = "https://example.test/icon.png "))
+        val mapped =
+            RadioStationMapper.map(validStation(favicon = "https://example.test/icon.png "))
 
         assertEquals("https://example.test/icon.png", mapped?.faviconUrl)
     }

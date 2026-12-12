@@ -5,27 +5,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.peglaona.radio.core.common.AppResult
 import com.peglaona.radio.data.local.CatalogSyncStatus
+import com.peglaona.radio.domain.catalog.CatalogProviderId
 import com.peglaona.radio.domain.model.Station
 import com.peglaona.radio.domain.model.StationFilter
-import com.peglaona.radio.domain.repository.PersonalStationRepository
-import com.peglaona.radio.domain.repository.StationRepository
-import com.peglaona.radio.domain.repository.SettingsRepository
 import com.peglaona.radio.domain.repository.CatalogSyncRepository
-import com.peglaona.radio.domain.catalog.CatalogProviderId
+import com.peglaona.radio.domain.repository.PersonalStationRepository
+import com.peglaona.radio.domain.repository.SettingsRepository
+import com.peglaona.radio.domain.repository.StationRepository
 import com.peglaona.radio.service.playback.PlaybackManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.CancellationException
 
 data class BrowseUiState(
     val filter: StationFilter = StationFilter(),
@@ -114,7 +114,14 @@ class BrowseViewModel @Inject constructor(
         hasMoreStations,
         filteredStationCount,
     ) { current, loading, hasMore, total ->
-        StationPageState(current.stations, loading, hasMore, total, current.offset, current.seekToken)
+        StationPageState(
+            current.stations,
+            loading,
+            hasMore,
+            total,
+            current.offset,
+            current.seekToken
+        )
     }
 
     private val browseContent = combine(
@@ -257,7 +264,11 @@ class BrowseViewModel @Inject constructor(
 
     fun toggleFavorite(station: Station) {
         viewModelScope.launch {
-            if (personalRepository.setFavorite(station.id, !station.isFavorite) is AppResult.Failure) {
+            if (personalRepository.setFavorite(
+                    station.id,
+                    !station.isFavorite
+                ) is AppResult.Failure
+            ) {
                 errorMessage.value = "Favorite could not be saved."
             } else {
                 window.update { current ->
@@ -275,7 +286,12 @@ class BrowseViewModel @Inject constructor(
     fun play(station: Station) = playbackManager.play(station)
 
     suspend fun surpriseMe(): Station? {
-        val station = stationRepository.randomStation(filter.value)
+        val stationCount = stationRepository.countStations(filter.value)
+        if (stationCount <= 1) return null
+        val station = stationRepository.randomStation(
+            filter.value,
+            playbackManager.state.value.station?.id,
+        )
         if (station == null) {
             errorMessage.value = "No station matches the current filters."
             return null

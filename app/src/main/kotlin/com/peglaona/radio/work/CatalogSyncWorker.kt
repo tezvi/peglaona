@@ -9,10 +9,10 @@ import com.peglaona.radio.data.catalog.CatalogPoolService
 import com.peglaona.radio.data.local.CatalogSyncStatus
 import com.peglaona.radio.data.local.PeglaonaDatabase
 import com.peglaona.radio.domain.catalog.CatalogProviderId
-import kotlinx.coroutines.CancellationException
+import com.peglaona.radio.notification.CatalogSyncNotification
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import com.peglaona.radio.notification.CatalogSyncNotification
+import kotlinx.coroutines.CancellationException
 
 @HiltWorker
 class CatalogSyncWorker @AssistedInject constructor(

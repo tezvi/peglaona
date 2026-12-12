@@ -55,9 +55,11 @@ class BackupXmlCodec @Inject constructor() {
                         schemaVersion = parser.getAttributeValue(null, ATTR_SCHEMA).toIntStrict()
                         createdAt = parser.getAttributeValue(null, ATTR_CREATED).toLongStrict()
                     }
+
                     SETTINGS -> {
                         val autoRefresh = parser.required("autoRefreshCatalog").toBooleanStrict()
-                        val keepScreenOn = parser.optional("keepScreenOn")?.toBooleanStrict() ?: false
+                        val keepScreenOn =
+                            parser.optional("keepScreenOn")?.toBooleanStrict() ?: false
                         val theme = parser.required("themeMode").let { value ->
                             ThemeMode.entries.firstOrNull { it.name == value }
                                 ?: throw IllegalArgumentException("Invalid theme setting: $value")
@@ -82,6 +84,7 @@ class BackupXmlCodec @Inject constructor() {
                             radioBrowserBaseUrl = radioBrowserBaseUrl,
                         )
                     }
+
                     STATION -> stations += readStation(parser)
                 }
             }

@@ -15,7 +15,12 @@ interface StationRepository {
         limit: Int,
         initial: String? = null,
     ): List<Station>
-    suspend fun randomStation(filter: StationFilter): Station?
+
+    suspend fun randomStation(
+        filter: StationFilter,
+        excludedStationId: String? = null,
+    ): Station?
+
     suspend fun countStations(filter: StationFilter): Int
     suspend fun countStationsBefore(filter: StationFilter, initial: String?): Int
     suspend fun firstStationOffsetForInitial(filter: StationFilter, initial: String): Int?
@@ -31,5 +36,6 @@ interface StationRepository {
         filter: StationFilter = StationFilter(),
         force: Boolean = false,
     ): AppResult<Unit>
+
     suspend fun recordStationClick(stationId: String)
 }

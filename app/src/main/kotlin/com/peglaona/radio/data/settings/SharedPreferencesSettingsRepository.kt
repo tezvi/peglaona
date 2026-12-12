@@ -1,21 +1,19 @@
 package com.peglaona.radio.data.settings
 
 import android.content.Context
-import com.peglaona.radio.domain.model.AppSettings
-import com.peglaona.radio.domain.model.ThemeMode
-import com.peglaona.radio.domain.model.StationFilter
-import com.peglaona.radio.domain.model.DEFAULT_RADIO_BROWSER_BASE_URL
-import com.peglaona.radio.domain.repository.SettingsRepository
 import com.peglaona.radio.domain.catalog.CatalogProviderId
+import com.peglaona.radio.domain.model.AppSettings
+import com.peglaona.radio.domain.model.DEFAULT_RADIO_BROWSER_BASE_URL
+import com.peglaona.radio.domain.model.StationFilter
+import com.peglaona.radio.domain.model.ThemeMode
+import com.peglaona.radio.domain.repository.SettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.json.Json
 
 @Singleton
 class SharedPreferencesSettingsRepository @Inject constructor(
@@ -42,6 +40,7 @@ class SharedPreferencesSettingsRepository @Inject constructor(
             when (provider) {
                 CatalogProviderId.RadioBrowser ->
                     mutableSettings.value.copy(radioBrowserEnabled = enabled)
+
                 CatalogProviderId.Iprd ->
                     mutableSettings.value.copy(iprdEnabled = enabled)
             },
@@ -71,6 +70,13 @@ class SharedPreferencesSettingsRepository @Inject constructor(
 
     override fun setLastAppRoute(route: String) {
         preferences.edit().putString(KEY_LAST_ROUTE, route).apply()
+    }
+
+    override fun lastPlayedStationId(): String? =
+        preferences.getString(KEY_LAST_PLAYED_STATION, null)
+
+    override fun setLastPlayedStationId(stationId: String) {
+        preferences.edit().putString(KEY_LAST_PLAYED_STATION, stationId).apply()
     }
 
     override fun replace(settings: AppSettings) {
@@ -115,6 +121,7 @@ class SharedPreferencesSettingsRepository @Inject constructor(
         const val KEY_RADIO_BROWSER_URL = "radio_browser_base_url"
         const val KEY_LAST_FILTER = "last_station_filter"
         const val KEY_LAST_ROUTE = "last_app_route"
+        const val KEY_LAST_PLAYED_STATION = "last_played_station_id"
     }
 
     private fun normalizeBaseUrl(value: String): String =

@@ -54,59 +54,59 @@ These were checked against the Media3 1.6.1 artifacts used by the build:
 ## Implementation
 
 1. **Add a title sanitizer** (`service/playback/StreamTitleSanitizer.kt`)
-   - Pure Kotlin function `String? -> String?` with no Android or Media3 types.
-   - Replace control characters and line breaks with spaces, collapse
-     whitespace, trim, and preserve all other Unicode.
-   - Return `null` for null, blank, or punctuation-only values such as `-`.
-   - Truncate to 200 characters so a hostile stream cannot inflate UI state.
+    - Pure Kotlin function `String? -> String?` with no Android or Media3 types.
+    - Replace control characters and line breaks with spaces, collapse
+      whitespace, trim, and preserve all other Unicode.
+    - Return `null` for null, blank, or punctuation-only values such as `-`.
+    - Truncate to 200 characters so a hostile stream cannot inflate UI state.
 
 2. **Add a shared metadata store** (`service/playback/StreamMetadataStore.kt`)
-   - Hilt `@Singleton` exposing `StateFlow<StreamMetadata?>`.
-   - `StreamMetadata(stationId: String, title: String)`; no timestamp, so
-     identical updates are dropped by `StateFlow` equality.
-   - `update(stationId, rawTitle)` sanitizes and sets, or clears when the
-     sanitized value is `null`; `clear()` resets to `null`.
+    - Hilt `@Singleton` exposing `StateFlow<StreamMetadata?>`.
+    - `StreamMetadata(stationId: String, title: String)`; no timestamp, so
+      identical updates are dropped by `StateFlow` equality.
+    - `update(stationId, rawTitle)` sanitizes and sets, or clears when the
+      sanitized value is `null`; `clear()` resets to `null`.
 
 3. **Capture metadata in the service** (`PeglaonaPlaybackService`)
-   - Inject the store and override `onMetadata` in the existing
-     `playerListener`.
-   - Take the last `IcyInfo` entry, and call `update` with
-     `player.currentMediaItem?.mediaId`; ignore the callback if there is no
-     current item.
-   - Call `clear()` in `onMediaItemTransition`, on `STATE_IDLE`/`STATE_ENDED`
-     (which covers stop and player errors), and in `onDestroy`.
-   - Keep the title while paused or rebuffering: it still describes the
-     buffered audio.
+    - Inject the store and override `onMetadata` in the existing
+      `playerListener`.
+    - Take the last `IcyInfo` entry, and call `update` with
+      `player.currentMediaItem?.mediaId`; ignore the callback if there is no
+      current item.
+    - Call `clear()` in `onMediaItemTransition`, on `STATE_IDLE`/`STATE_ENDED`
+      (which covers stop and player errors), and in `onDestroy`.
+    - Keep the title while paused or rebuffering: it still describes the
+      buffered audio.
 
 4. **Expose it through playback state** (`PlaybackManager`, `PlaybackStatus.kt`)
-   - Add `streamTitle: String? = null` to `PlaybackUiState`.
-   - Inject the store, collect it in the existing scope, and copy the title
-     into state only when `stationId == currentStation?.id`; otherwise `null`.
-   - Call `store.clear()` in `play()` and `stop()` so a retry of the same
-     station never flashes the previous title. Both already reset
-     `PlaybackUiState`.
-   - `PlayerViewModel` and `StationDetailsViewModel` need no changes; both
-     already expose `PlaybackUiState`.
+    - Add `streamTitle: String? = null` to `PlaybackUiState`.
+    - Inject the store, collect it in the existing scope, and copy the title
+      into state only when `stationId == currentStation?.id`; otherwise `null`.
+    - Call `store.clear()` in `play()` and `stop()` so a retry of the same
+      station never flashes the previous title. Both already reset
+      `PlaybackUiState`.
+    - `PlayerViewModel` and `StationDetailsViewModel` need no changes; both
+      already expose `PlaybackUiState`.
 
 5. **Add a shared title row** (`ui/player/StreamTitleText.kt`)
-   - Single-line `Text` with `Modifier.basicMarquee(iterations = Int.MAX_VALUE)`
-     and an optional `onLongClick`.
-   - `MiniPlayer`: render between the station name and the status label when
-     `state.streamTitle` is non-null.
-   - `StationDetailsScreen`: render below the station name only when
-     `isCurrent` and the title is non-null. Pass the title into
-     `StationDetails` as a parameter.
-   - Render nothing when the title is `null`.
+    - Single-line `Text` with `Modifier.basicMarquee(iterations = Int.MAX_VALUE)`
+      and an optional `onLongClick`.
+    - `MiniPlayer`: render between the station name and the status label when
+      `state.streamTitle` is non-null.
+    - `StationDetailsScreen`: render below the station name only when
+      `isCurrent` and the title is non-null. Pass the title into
+      `StationDetails` as a parameter.
+    - Render nothing when the title is `null`.
 
 6. **Add clipboard interaction** (Station Details only)
-   - Long-press via `combinedClickable` with an `onLongClickLabel` string so
-     the action is exposed to TalkBack.
-   - Copy the full title with `LocalClipboard` (`LocalClipboardManager` is
-     deprecated in Compose 1.8).
-   - Show a Snackbar only on API 32 and below; Android 13+ shows its own
-     clipboard confirmation.
-   - `StationDetailsScreen` has no Snackbar access today: pass the existing
-     `snackbarHostState` from `PeglaonaApp`, as the other screens do.
+    - Long-press via `combinedClickable` with an `onLongClickLabel` string so
+      the action is exposed to TalkBack.
+    - Copy the full title with `LocalClipboard` (`LocalClipboardManager` is
+      deprecated in Compose 1.8).
+    - Show a Snackbar only on API 32 and below; Android 13+ shows its own
+      clipboard confirmation.
+    - `StationDetailsScreen` has no Snackbar access today: pass the existing
+      `snackbarHostState` from `PeglaonaApp`, as the other screens do.
 
 ## Relevant Areas
 
@@ -135,25 +135,25 @@ These were checked against the Media3 1.6.1 artifacts used by the build:
 ## Verification
 
 1. Unit-test `StreamTitleSanitizer`:
-   - plain and Unicode titles are preserved;
-   - surrounding whitespace, control characters, and line breaks are removed;
-   - null, blank, and punctuation-only values return `null`;
-   - over-length values are truncated.
+    - plain and Unicode titles are preserved;
+    - surrounding whitespace, control characters, and line breaks are removed;
+    - null, blank, and punctuation-only values return `null`;
+    - over-length values are truncated.
 2. Unit-test `StreamMetadataStore`:
-   - update then clear;
-   - blank update clears the current title;
-   - duplicate updates emit once.
+    - update then clear;
+    - blank update clears the current title;
+    - duplicate updates emit once.
 3. Compose-test `StreamTitleText` and its hosts:
-   - no row when the title is `null`;
-   - row shown in the Mini Player when a title is present;
-   - Station Details hides the row for a station that is not playing;
-   - long-press copies the full, untruncated title.
+    - no row when the title is `null`;
+    - row shown in the Mini Player when a title is present;
+    - Station Details hides the row for a station that is not playing;
+    - long-press copies the full, untruncated title.
 4. Manual checks on a device:
-   - ICY station: title appears and changes with the song;
-   - station without ICY: plays normally with no title row;
-   - switching stations and stop: old title disappears immediately;
-   - retrying the same station: no stale title flash;
-   - notification still shows the station name and Play/Pause/Stop.
+    - ICY station: title appears and changes with the song;
+    - station without ICY: plays normally with no title row;
+    - switching stations and stop: old title disappears immediately;
+    - retrying the same station: no stale title flash;
+    - notification still shows the station name and Play/Pause/Stop.
 5. Run:
 
 ```bash

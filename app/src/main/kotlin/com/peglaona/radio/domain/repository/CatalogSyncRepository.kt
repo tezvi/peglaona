@@ -1,9 +1,9 @@
 package com.peglaona.radio.domain.repository
 
+import com.peglaona.radio.data.local.CatalogProviderProgressEntity
 import com.peglaona.radio.data.local.CatalogSyncJobEntity
 import com.peglaona.radio.domain.catalog.CatalogProviderId
 import kotlinx.coroutines.flow.Flow
-import com.peglaona.radio.data.local.CatalogProviderProgressEntity
 
 interface CatalogSyncRepository {
     val latestJob: Flow<CatalogSyncJobEntity?>
@@ -14,5 +14,6 @@ interface CatalogSyncRepository {
         maxPerProvider: Int,
         minimumIntervalMs: Long,
     ): String?
+
     suspend fun cancel()
 }

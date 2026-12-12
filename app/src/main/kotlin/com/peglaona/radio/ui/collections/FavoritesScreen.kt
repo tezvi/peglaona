@@ -5,8 +5,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -93,15 +93,14 @@ fun FavoritesScreen(
             }
             IconButton(
                 onClick = {
-                    favorites.randomOrNull()?.let { station ->
-                        viewModel.play(station)
+                    viewModel.playRandomFavorite(favorites)?.let { station ->
                         shuffleScrollRequest = StationScrollRequest(
                             station.id,
                             System.nanoTime(),
                         )
                     }
                 },
-                enabled = favorites.isNotEmpty(),
+                enabled = favorites.size > 1,
             ) {
                 Icon(
                     Icons.Filled.Shuffle,
