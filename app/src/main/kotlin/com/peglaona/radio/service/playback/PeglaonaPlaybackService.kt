@@ -53,6 +53,7 @@ class PeglaonaPlaybackService : MediaSessionService() {
     private var virtualizer: Virtualizer? = null
     private var loudness: LoudnessEnhancer? = null
     private var effectAudioSessionId = 0
+    private var trackedStationId: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -210,6 +211,10 @@ class PeglaonaPlaybackService : MediaSessionService() {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             streamMetadataStore.clear()
+            val nextStationId = mediaItem?.mediaId
+            if (nextStationId == trackedStationId) {
+                return
+            }
             val now = System.currentTimeMillis()
             val elapsed = activeSinceEpochMs?.let { (now - it).coerceAtLeast(0) }
             activeSinceEpochMs = null
@@ -223,7 +228,8 @@ class PeglaonaPlaybackService : MediaSessionService() {
                     )
                 }
             }
-            mediaItem?.mediaId?.let(playbackTracker::start)
+            trackedStationId = nextStationId
+            nextStationId?.let(playbackTracker::start)
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -240,7 +246,6 @@ class PeglaonaPlaybackService : MediaSessionService() {
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) {
                 streamMetadataStore.clear()
-                playbackTracker.reset()
                 activeSinceEpochMs = null
             }
         }
