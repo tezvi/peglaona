@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun EmptyState(message: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.fillMaxSize().padding(32.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

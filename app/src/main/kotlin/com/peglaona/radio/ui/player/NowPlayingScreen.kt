@@ -49,7 +49,9 @@ fun NowPlayingScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
@@ -121,12 +123,14 @@ fun NowPlayingScreen(
                     PlaybackStatus.Loading,
                     PlaybackStatus.Buffering,
                     PlaybackStatus.Reconnecting,
-                    -> CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                        -> CircularProgressIndicator(modifier = Modifier.size(32.dp))
+
                     PlaybackStatus.Playing -> Icon(
                         Icons.Filled.Pause,
                         contentDescription = stringResource(R.string.pause),
                         modifier = Modifier.size(36.dp),
                     )
+
                     else -> Icon(
                         Icons.Filled.PlayArrow,
                         contentDescription = stringResource(R.string.play),

@@ -1,21 +1,19 @@
 package com.peglaona.radio.data.settings
 
 import android.content.Context
-import com.peglaona.radio.domain.model.AppSettings
-import com.peglaona.radio.domain.model.ThemeMode
-import com.peglaona.radio.domain.model.StationFilter
-import com.peglaona.radio.domain.model.DEFAULT_RADIO_BROWSER_BASE_URL
-import com.peglaona.radio.domain.repository.SettingsRepository
 import com.peglaona.radio.domain.catalog.CatalogProviderId
+import com.peglaona.radio.domain.model.AppSettings
+import com.peglaona.radio.domain.model.DEFAULT_RADIO_BROWSER_BASE_URL
+import com.peglaona.radio.domain.model.StationFilter
+import com.peglaona.radio.domain.model.ThemeMode
+import com.peglaona.radio.domain.repository.SettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.json.Json
 
 @Singleton
 class SharedPreferencesSettingsRepository @Inject constructor(
@@ -33,6 +31,10 @@ class SharedPreferencesSettingsRepository @Inject constructor(
         replace(mutableSettings.value.copy(keepScreenOn = enabled))
     }
 
+    override fun setResumeOnBluetoothReconnect(enabled: Boolean) {
+        replace(mutableSettings.value.copy(resumeOnBluetoothReconnect = enabled))
+    }
+
     override fun setThemeMode(themeMode: ThemeMode) {
         replace(mutableSettings.value.copy(themeMode = themeMode))
     }
@@ -42,6 +44,7 @@ class SharedPreferencesSettingsRepository @Inject constructor(
             when (provider) {
                 CatalogProviderId.RadioBrowser ->
                     mutableSettings.value.copy(radioBrowserEnabled = enabled)
+
                 CatalogProviderId.Iprd ->
                     mutableSettings.value.copy(iprdEnabled = enabled)
             },
@@ -73,10 +76,18 @@ class SharedPreferencesSettingsRepository @Inject constructor(
         preferences.edit().putString(KEY_LAST_ROUTE, route).apply()
     }
 
+    override fun lastPlayedStationId(): String? =
+        preferences.getString(KEY_LAST_PLAYED_STATION, null)
+
+    override fun setLastPlayedStationId(stationId: String) {
+        preferences.edit().putString(KEY_LAST_PLAYED_STATION, stationId).apply()
+    }
+
     override fun replace(settings: AppSettings) {
         preferences.edit()
             .putBoolean(KEY_AUTO_REFRESH, settings.autoRefreshCatalog)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
+            .putBoolean(KEY_RESUME_BLUETOOTH, settings.resumeOnBluetoothReconnect)
             .putString(KEY_THEME, settings.themeMode.name)
             .putBoolean(KEY_RADIO_BROWSER, settings.radioBrowserEnabled)
             .putBoolean(KEY_IPRD, settings.iprdEnabled)
@@ -91,6 +102,7 @@ class SharedPreferencesSettingsRepository @Inject constructor(
     private fun readSettings(): AppSettings = AppSettings(
         autoRefreshCatalog = preferences.getBoolean(KEY_AUTO_REFRESH, true),
         keepScreenOn = preferences.getBoolean(KEY_KEEP_SCREEN_ON, false),
+        resumeOnBluetoothReconnect = preferences.getBoolean(KEY_RESUME_BLUETOOTH, false),
         themeMode = preferences.getString(KEY_THEME, ThemeMode.System.name)
             ?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } }
             ?: ThemeMode.System,
@@ -108,6 +120,7 @@ class SharedPreferencesSettingsRepository @Inject constructor(
         const val PREFERENCES_NAME = "peglaona_settings"
         const val KEY_AUTO_REFRESH = "auto_refresh_catalog"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        const val KEY_RESUME_BLUETOOTH = "resume_on_bluetooth_reconnect"
         const val KEY_THEME = "theme_mode"
         const val KEY_RADIO_BROWSER = "provider_radio_browser"
         const val KEY_IPRD = "provider_iprd"
@@ -115,6 +128,7 @@ class SharedPreferencesSettingsRepository @Inject constructor(
         const val KEY_RADIO_BROWSER_URL = "radio_browser_base_url"
         const val KEY_LAST_FILTER = "last_station_filter"
         const val KEY_LAST_ROUTE = "last_app_route"
+        const val KEY_LAST_PLAYED_STATION = "last_played_station_id"
     }
 
     private fun normalizeBaseUrl(value: String): String =

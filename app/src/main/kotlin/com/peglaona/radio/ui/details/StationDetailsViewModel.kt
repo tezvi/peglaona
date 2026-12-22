@@ -3,10 +3,10 @@ package com.peglaona.radio.ui.details
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.peglaona.radio.domain.model.Station
 import com.peglaona.radio.domain.repository.PersonalStationRepository
 import com.peglaona.radio.domain.repository.StationRepository
 import com.peglaona.radio.service.playback.PlaybackManager
-import com.peglaona.radio.domain.model.Station
 import com.peglaona.radio.service.playback.PlaybackUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted

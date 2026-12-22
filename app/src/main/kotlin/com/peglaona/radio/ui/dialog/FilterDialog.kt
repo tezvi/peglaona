@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,9 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.peglaona.radio.R
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.unit.dp
+import com.peglaona.radio.R
 
 @Composable
 fun FilterDialog(
@@ -61,7 +61,8 @@ fun FilterDialog(
                             label = value,
                             selected = value in selected,
                             onClick = {
-                                selected = if (value in selected) selected - value else selected + value
+                                selected =
+                                    if (value in selected) selected - value else selected + value
                             },
                         )
                     }

@@ -1,13 +1,13 @@
 package com.peglaona.radio
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import dagger.hilt.android.HiltAndroidApp
-import androidx.hilt.work.HiltWorkerFactory
-import androidx.work.Configuration
 import okio.Path.Companion.toOkioPath
 import javax.inject.Inject
 
@@ -16,7 +16,8 @@ class PeglaonaApplication :
     Application(),
     Configuration.Provider,
     SingletonImageLoader.Factory {
-    @Inject lateinit var workerFactory: HiltWorkerFactory
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()

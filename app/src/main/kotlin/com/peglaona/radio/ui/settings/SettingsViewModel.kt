@@ -5,14 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.peglaona.radio.core.common.AppResult
 import com.peglaona.radio.data.backup.BackupManager
-import com.peglaona.radio.domain.model.AppSettings
-import com.peglaona.radio.domain.model.ThemeMode
-import com.peglaona.radio.domain.repository.SettingsRepository
-import com.peglaona.radio.domain.repository.CatalogSyncRepository
-import com.peglaona.radio.domain.catalog.CatalogProviderId
+import com.peglaona.radio.data.local.CatalogProviderProgressEntity
 import com.peglaona.radio.data.local.CatalogSyncJobEntity
 import com.peglaona.radio.data.local.CatalogSyncStatus
-import com.peglaona.radio.data.local.CatalogProviderProgressEntity
+import com.peglaona.radio.domain.catalog.CatalogProviderId
+import com.peglaona.radio.domain.model.AppSettings
+import com.peglaona.radio.domain.model.ThemeMode
+import com.peglaona.radio.domain.repository.CatalogSyncRepository
+import com.peglaona.radio.domain.repository.SettingsRepository
+import com.peglaona.radio.service.playback.BluetoothReconnectStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,7 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val backupManager: BackupManager,
     private val catalogSyncRepository: CatalogSyncRepository,
+    private val bluetoothReconnectStore: BluetoothReconnectStore,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = mutableState.asStateFlow()
@@ -72,6 +74,11 @@ class SettingsViewModel @Inject constructor(
 
     fun setKeepScreenOn(enabled: Boolean) {
         settingsRepository.setKeepScreenOn(enabled)
+    }
+
+    fun setResumeOnBluetoothReconnect(enabled: Boolean) {
+        if (!enabled) bluetoothReconnectStore.clear()
+        settingsRepository.setResumeOnBluetoothReconnect(enabled)
     }
 
     fun setTheme(themeMode: ThemeMode) {
@@ -128,6 +135,7 @@ class SettingsViewModel @Inject constructor(
             val message = when (val result = backupManager.export(uri)) {
                 is AppResult.Success ->
                     "Exported ${result.value.stationCount} stations and app settings."
+
                 is AppResult.Failure -> "Backup could not be exported."
             }
             mutableState.update { it.copy(isWorking = false, message = message) }
@@ -140,6 +148,7 @@ class SettingsViewModel @Inject constructor(
             val message = when (val result = backupManager.import(uri)) {
                 is AppResult.Success ->
                     "Imported ${result.value.stationCount} stations and app settings."
+
                 is AppResult.Failure -> "Backup could not be imported. The file is invalid or damaged."
             }
             mutableState.update { it.copy(isWorking = false, message = message) }

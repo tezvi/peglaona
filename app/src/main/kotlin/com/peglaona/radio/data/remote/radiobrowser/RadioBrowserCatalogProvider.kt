@@ -18,7 +18,8 @@ class RadioBrowserCatalogProvider @Inject constructor(
         val result = mutableListOf<ProviderStation>()
         var offset = 0
         while (result.size < maxStations) {
-            val page = dataSource.popularStations(offset, (maxStations - result.size).coerceAtMost(250))
+            val page =
+                dataSource.popularStations(offset, (maxStations - result.size).coerceAtMost(250))
             page.mapNotNull(RadioStationMapper::map).forEach { station ->
                 result += ProviderStation(
                     provider = id,

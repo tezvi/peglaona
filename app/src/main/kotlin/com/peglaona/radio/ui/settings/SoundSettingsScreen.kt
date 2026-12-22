@@ -78,9 +78,18 @@ fun SoundSettingsScreen(
             Text(stringResource(R.string.presets), style = MaterialTheme.typography.titleMedium)
             val builtIns = listOf(
                 EqualizerPreset(stringResource(R.string.preset_flat), List(5) { 0 }),
-                EqualizerPreset(stringResource(R.string.preset_bass), listOf(600, 400, 100, -100, 0)),
-                EqualizerPreset(stringResource(R.string.preset_voice), listOf(-200, 0, 500, 400, 100)),
-                EqualizerPreset(stringResource(R.string.preset_treble), listOf(-100, 0, 200, 500, 700)),
+                EqualizerPreset(
+                    stringResource(R.string.preset_bass),
+                    listOf(600, 400, 100, -100, 0)
+                ),
+                EqualizerPreset(
+                    stringResource(R.string.preset_voice),
+                    listOf(-200, 0, 500, 400, 100)
+                ),
+                EqualizerPreset(
+                    stringResource(R.string.preset_treble),
+                    listOf(-100, 0, 200, 500, 700)
+                ),
             )
             (builtIns + state.customPresets).chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

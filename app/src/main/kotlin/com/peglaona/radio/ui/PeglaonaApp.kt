@@ -36,7 +36,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,13 +43,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavType
@@ -60,19 +60,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.peglaona.radio.R
+import com.peglaona.radio.data.local.CatalogSyncStatus
 import com.peglaona.radio.ui.browse.BrowseScreen
 import com.peglaona.radio.ui.collections.FavoritesScreen
 import com.peglaona.radio.ui.collections.HistoryScreen
+import com.peglaona.radio.ui.details.StationDetailsScreen
 import com.peglaona.radio.ui.player.MiniPlayer
 import com.peglaona.radio.ui.player.NowPlayingScreen
 import com.peglaona.radio.ui.player.PlayerViewModel
-import com.peglaona.radio.ui.settings.SettingsScreen
 import com.peglaona.radio.ui.settings.AppSettingsViewModel
+import com.peglaona.radio.ui.settings.SettingsScreen
 import com.peglaona.radio.ui.settings.SoundSettingsScreen
-import com.peglaona.radio.ui.theme.PeglaonaTheme
-import com.peglaona.radio.ui.details.StationDetailsScreen
 import com.peglaona.radio.ui.sync.SyncProgressScreen
-import com.peglaona.radio.data.local.CatalogSyncStatus
+import com.peglaona.radio.ui.theme.PeglaonaTheme
 
 @Composable
 fun PeglaonaApp(

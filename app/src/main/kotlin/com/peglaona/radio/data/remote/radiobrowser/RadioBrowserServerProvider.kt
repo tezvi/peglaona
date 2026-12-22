@@ -1,12 +1,12 @@
 package com.peglaona.radio.data.remote.radiobrowser
 
+import com.peglaona.radio.domain.repository.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.InetAddress
+import java.net.URI
 import java.net.UnknownHostException
 import javax.inject.Inject
-import com.peglaona.radio.domain.repository.SettingsRepository
-import java.net.URI
 
 class RadioBrowserServerProvider @Inject constructor(
     private val settingsRepository: SettingsRepository,

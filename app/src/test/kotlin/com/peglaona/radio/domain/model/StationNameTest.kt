@@ -13,4 +13,12 @@ class StationNameTest {
     fun keepsMeaningfulInternalPunctuation() {
         assertEquals("Rock 98.7 - Live", normalizeStationName("--- Rock 98.7 - Live ###"))
     }
+
+    @Test
+    fun derivesAlphabetInitialFromNormalizedName() {
+        assertEquals('R', " -- Radio One".stationInitial())
+        assertEquals('#', "álpha Radio".stationInitial())
+        assertEquals('#', "98.7 FM".stationInitial())
+        assertEquals('#', " --- ".stationInitial())
+    }
 }

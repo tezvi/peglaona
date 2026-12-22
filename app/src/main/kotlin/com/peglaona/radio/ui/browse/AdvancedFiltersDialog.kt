@@ -1,19 +1,18 @@
 package com.peglaona.radio.ui.browse
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
@@ -251,7 +250,8 @@ private fun MultiSelectDialog(
                                 Checkbox(
                                     checked = isSelected,
                                     onCheckedChange = {
-                                        selected = if (isSelected) selected - value else selected + value
+                                        selected =
+                                            if (isSelected) selected - value else selected + value
                                     },
                                 )
                             },
@@ -262,7 +262,8 @@ private fun MultiSelectDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 40.dp, max = 44.dp)
                                 .clickable {
-                                    selected = if (isSelected) selected - value else selected + value
+                                    selected =
+                                        if (isSelected) selected - value else selected + value
                                 },
                         )
                     }

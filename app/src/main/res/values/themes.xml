@@ -1,3 +1,4 @@
 <resources>
-    <style name="Theme.Peglaona" parent="android:style/Theme.Material.Light.NoActionBar" />
+
+  <style name="Theme.Peglaona" parent="android:style/Theme.Material.Light.NoActionBar" />
 </resources>

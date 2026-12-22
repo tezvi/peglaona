@@ -1,9 +1,9 @@
 package com.peglaona.radio.ui.browse
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,8 +31,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -122,7 +122,10 @@ fun BrowseScreen(
                 )
             }
             IconButton(onClick = { searchExpanded = true }) {
-                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_stations))
+                Icon(
+                    Icons.Filled.Search,
+                    contentDescription = stringResource(R.string.search_stations)
+                )
             }
             IconButton(
                 onClick = {
@@ -136,7 +139,10 @@ fun BrowseScreen(
                     }
                 },
             ) {
-                Icon(Icons.Filled.Shuffle, contentDescription = stringResource(R.string.surprise_me))
+                Icon(
+                    Icons.Filled.Shuffle,
+                    contentDescription = stringResource(R.string.surprise_me)
+                )
             }
         }
         AnimatedVisibility(
@@ -206,6 +212,7 @@ fun BrowseScreen(
                 totalStationCount = state.filteredStationCount,
                 loadedOffset = state.loadedOffset,
                 seekToken = state.seekToken,
+                scrollResetKey = state.filter,
                 initialScrollIndex = state.savedScrollIndex,
                 initialScrollOffset = state.savedScrollOffset,
                 onScrollPositionChanged = viewModel::saveScrollPosition,

@@ -6,10 +6,10 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.peglaona.radio.data.local.CatalogSyncJobEntity
-import com.peglaona.radio.data.local.CatalogSyncStatus
 import com.peglaona.radio.data.local.CatalogProviderProgressEntity
 import com.peglaona.radio.data.local.CatalogProviderSyncStatus
+import com.peglaona.radio.data.local.CatalogSyncJobEntity
+import com.peglaona.radio.data.local.CatalogSyncStatus
 import com.peglaona.radio.data.local.PeglaonaDatabase
 import com.peglaona.radio.domain.catalog.CatalogProviderId
 import com.peglaona.radio.domain.repository.CatalogSyncRepository

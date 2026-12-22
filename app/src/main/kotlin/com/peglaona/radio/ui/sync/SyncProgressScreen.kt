@@ -27,12 +27,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peglaona.radio.R
-import com.peglaona.radio.data.local.CatalogProviderSyncStatus
 import com.peglaona.radio.data.local.CatalogSyncStatus
+import java.text.NumberFormat
 
 @Composable
 fun SyncProgressScreen(
@@ -52,7 +51,9 @@ fun SyncProgressScreen(
 
     Column(modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
@@ -69,7 +70,9 @@ fun SyncProgressScreen(
         if (job == null) {
             Text(
                 stringResource(R.string.no_catalog_sync),
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
                 textAlign = TextAlign.Center,
             )
             return
@@ -220,7 +223,9 @@ fun SyncProgressScreen(
 
 @Composable
 private fun SyncStat(label: Int, value: Int) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+    Row(Modifier
+        .fillMaxWidth()
+        .padding(vertical = 4.dp)) {
         Text(stringResource(label), Modifier.weight(1f))
         Text(
             value.formatCompact(),

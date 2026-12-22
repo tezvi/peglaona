@@ -13,6 +13,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -189,6 +190,7 @@ class StationDaoTest {
             createdAtEpochMs = 1234,
             settings = AppSettings(
                 autoRefreshCatalog = false,
+                resumeOnBluetoothReconnect = true,
                 themeMode = ThemeMode.Dark,
             ),
             stations = listOf(
@@ -230,6 +232,20 @@ class StationDaoTest {
         val decoded = BackupXmlCodec().decode(BackupXmlCodec().encode(backup))
 
         assertEquals(backup, decoded)
+    }
+
+    @Test
+    fun legacyBackupDefaultsBluetoothReconnectToDisabled() {
+        val backup = PortableBackup(
+            createdAtEpochMs = 1234,
+            settings = AppSettings(resumeOnBluetoothReconnect = true),
+            stations = emptyList(),
+        )
+        val legacyXml = BackupXmlCodec()
+            .encode(backup)
+            .replace(Regex(""" resumeOnBluetoothReconnect="[^"]+""""), "")
+
+        assertFalse(BackupXmlCodec().decode(legacyXml).settings.resumeOnBluetoothReconnect)
     }
 
     private fun station(

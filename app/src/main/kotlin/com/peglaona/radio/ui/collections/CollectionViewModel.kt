@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -41,7 +40,11 @@ class CollectionViewModel @Inject constructor(
 
     fun toggleFavorite(station: Station) {
         viewModelScope.launch {
-            if (personalRepository.setFavorite(station.id, !station.isFavorite) is AppResult.Failure) {
+            if (personalRepository.setFavorite(
+                    station.id,
+                    !station.isFavorite
+                ) is AppResult.Failure
+            ) {
                 errorMessage.value = "Favorite could not be updated."
             }
         }
@@ -49,10 +52,14 @@ class CollectionViewModel @Inject constructor(
 
     fun play(station: Station) = playbackManager.play(station)
 
-    fun playRandomFavorite(): Boolean {
-        val station = uiState.value.favorites.randomOrNull() ?: return false
+    fun playRandomFavorite(stations: List<Station>): Station? {
+        val station = randomDifferentOrNull(
+            items = stations,
+            currentKey = playbackManager.state.value.station?.id,
+            key = Station::id,
+        ) ?: return null
         playbackManager.play(station)
-        return true
+        return station
     }
 
     fun clearHistory() {
@@ -62,4 +69,13 @@ class CollectionViewModel @Inject constructor(
             }
         }
     }
+}
+
+internal fun <T, K> randomDifferentOrNull(
+    items: List<T>,
+    currentKey: K?,
+    key: (T) -> K,
+): T? {
+    if (items.size <= 1) return null
+    return items.filterNot { key(it) == currentKey }.randomOrNull()
 }

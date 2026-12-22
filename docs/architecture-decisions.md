@@ -67,8 +67,8 @@ contain direct broadcaster-side streams. PCRADIO is intentionally excluded
 until its catalog/API reuse terms are explicitly confirmed.
 
 Pooling is a user-triggered WorkManager operation with network and
-not-low-battery constraints. Each selected provider is capped independently
-(default 2,000, maximum 5,000), fetches occur off the main thread, progress is
+not-low-battery constraints. Each selected provider is capped independently (default 2,000, maximum
+5,000), fetches occur off the main thread, progress is
 stored in Room, and the last snapshot remains queryable while a replacement
 runs. Provider station IDs and last-seen timestamps are retained separately
 from the merged station row, and canonical URL hashes deduplicate cross-source

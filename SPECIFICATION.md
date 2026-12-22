@@ -156,9 +156,9 @@ the notification.
 - Playback survives activity destruction, app backgrounding, and a locked
   screen.
 - Playback applies Android audio focus rules:
-  - pause or duck for transient interruptions as policy requires;
-  - recover only when the platform indicates it is safe;
-  - never override an active phone call.
+    - pause or duck for transient interruptions as policy requires;
+    - recover only when the platform indicates it is safe;
+    - never override an active phone call.
 - The player reconnects after temporary network loss with bounded exponential
   backoff and an explicit Retry action after retries are exhausted.
 - The UI distinguishes Idle, Loading, Playing, Paused, Buffering,
@@ -187,14 +187,14 @@ the notification.
 
 The application requests only permissions needed for its current behavior:
 
-| Permission | Requirement | Timing |
-| --- | --- | --- |
-| `INTERNET` | Network catalog and streams | Manifest, normal permission |
-| `ACCESS_NETWORK_STATE` | Diagnose/recover connectivity changes | Manifest, normal permission |
-| `FOREGROUND_SERVICE` | Keep the playback service alive | Manifest, Android baseline |
-| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Declare media-playback foreground-service behavior where required | Manifest on applicable API levels |
-| `POST_NOTIFICATIONS` | Show playback/system notification on Android 13+ | Runtime request with a pre-permission explanation |
-| `WAKE_LOCK` only through the media stack/service lifecycle | Keep playback processing alive while the display sleeps | Manifest only if the framework does not manage the requirement |
+| Permission                                                 | Requirement                                                       | Timing                                                         |
+|------------------------------------------------------------|-------------------------------------------------------------------|----------------------------------------------------------------|
+| `INTERNET`                                                 | Network catalog and streams                                       | Manifest, normal permission                                    |
+| `ACCESS_NETWORK_STATE`                                     | Diagnose/recover connectivity changes                             | Manifest, normal permission                                    |
+| `FOREGROUND_SERVICE`                                       | Keep the playback service alive                                   | Manifest, Android baseline                                     |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK`                        | Declare media-playback foreground-service behavior where required | Manifest on applicable API levels                              |
+| `POST_NOTIFICATIONS`                                       | Show playback/system notification on Android 13+                  | Runtime request with a pre-permission explanation              |
+| `WAKE_LOCK` only through the media stack/service lifecycle | Keep playback processing alive while the display sleeps           | Manifest only if the framework does not manage the requirement |
 
 Rules:
 
@@ -231,23 +231,23 @@ Rules:
 Use one activity with Compose navigation and these root destinations:
 
 1. **Browse**
-   - search;
-   - country filter;
-   - genre/tag filter;
-   - station results.
+    - search;
+    - country filter;
+    - genre/tag filter;
+    - station results.
 2. **Favorites**
-   - saved stations;
-   - empty state and direct route to Browse.
+    - saved stations;
+    - empty state and direct route to Browse.
 3. **Most Played**
-   - ranked history;
-   - clear-history action.
+    - ranked history;
+    - clear-history action.
 4. **Now Playing**
-   - artwork, station, country, genre, favorite state, live state, playback
-     controls, and status/error/retry.
+    - artwork, station, country, genre, favorite state, live state, playback
+      controls, and status/error/retry.
 5. **Settings**
-   - catalog refresh;
-   - About, license, and privacy information;
-   - playback/notification troubleshooting text.
+    - catalog refresh;
+    - About, license, and privacy information;
+    - playback/notification troubleshooting text.
 
 The mini-player remains visible above bottom navigation while a station is
 selected, with Play/Pause and a tap target for Now Playing.
@@ -356,13 +356,13 @@ it vanishes from the remote catalog.
 
 Core tables:
 
-| Table | Key | Purpose |
-| --- | --- | --- |
-| `stations` | station registry ID | Cached public station catalog |
-| `favorites` | station ID | Favorite flag and timestamp |
-| `listening_stats` | station ID | Count, listening duration, last played |
-| `sync_metadata` | singleton/key | Last successful sync and schema/source version |
-| `station_tags` or equivalent FTS/join table | station ID + normalized tag | Efficient genre filtering |
+| Table                                       | Key                         | Purpose                                        |
+|---------------------------------------------|-----------------------------|------------------------------------------------|
+| `stations`                                  | station registry ID         | Cached public station catalog                  |
+| `favorites`                                 | station ID                  | Favorite flag and timestamp                    |
+| `listening_stats`                           | station ID                  | Count, listening duration, last played         |
+| `sync_metadata`                             | singleton/key               | Last successful sync and schema/source version |
+| `station_tags` or equivalent FTS/join table | station ID + normalized tag | Efficient genre filtering                      |
 
 Requirements:
 
@@ -417,17 +417,17 @@ station endpoint in code.
 
 Represent expected failures explicitly instead of catching all throwables:
 
-| Failure | User behavior |
-| --- | --- |
-| No network while cached catalog exists | Show cache and non-blocking offline indicator; allow retry |
-| No network on empty first launch | Explain that catalog loading needs a connection; Retry |
-| Registry/server failure | Try the next discovered host within bounds; otherwise show Retry |
-| Malformed station entry | Skip/report malformed record; do not discard valid page |
-| Stream URL invalid/unsupported | Mark attempt failed; show station-specific error |
-| Stream HTTP/auth/codec failure | Stop reconnecting after policy limit; allow Retry/choose another station |
-| Playback interrupted | Follow Android audio focus/session rules and retain selected station |
-| Notification denied | Continue foreground playback where Android permits; explain controls limitation |
-| Local write failure | Show actionable error and do not claim favorite/history was saved |
+| Failure                                | User behavior                                                                   |
+|----------------------------------------|---------------------------------------------------------------------------------|
+| No network while cached catalog exists | Show cache and non-blocking offline indicator; allow retry                      |
+| No network on empty first launch       | Explain that catalog loading needs a connection; Retry                          |
+| Registry/server failure                | Try the next discovered host within bounds; otherwise show Retry                |
+| Malformed station entry                | Skip/report malformed record; do not discard valid page                         |
+| Stream URL invalid/unsupported         | Mark attempt failed; show station-specific error                                |
+| Stream HTTP/auth/codec failure         | Stop reconnecting after policy limit; allow Retry/choose another station        |
+| Playback interrupted                   | Follow Android audio focus/session rules and retain selected station            |
+| Notification denied                    | Continue foreground playback where Android permits; explain controls limitation |
+| Local write failure                    | Show actionable error and do not claim favorite/history was saved               |
 
 Unexpected errors should be logged through a privacy-preserving logger without
 station secrets/user identifiers and may be routed to a crash tool only if a
@@ -444,24 +444,24 @@ later privacy decision explicitly approves it.
 - Artwork is loaded as an image with no JavaScript or WebView execution.
 - The MVP has no login, analytics SDK, ad SDK, or personal-data backend.
 - Favorites and statistics stay on device.
-- Privacy policy states: third-party registry requests reveal network metadata
-  (including IP address) to that service; playback requests contact the
+- Privacy policy states: third-party registry requests reveal network metadata (including IP
+  address) to that service; playback requests contact the
   station's stream host; both are outside Peglaona's control.
 - Log only coarse errors. Do not log complete authorization headers, local
   storage paths, or copied stream URLs in release builds.
 
 ## 10. Quality attributes and targets
 
-| Area | MVP target |
-| --- | --- |
+| Area                            | MVP target                                                                       |
+|---------------------------------|----------------------------------------------------------------------------------|
 | Cold start to interactive shell | < 2.5 seconds on a representative mid-range device, excluding first network sync |
-| Station selection feedback | within 100 ms after tap (Loading state) |
-| Catalog refresh | bounded and cancellable; never blocks playback |
-| Browse scrolling | no sustained jank on 60 Hz reference hardware |
-| Background continuity | playback continues with locked display under normal Android battery policy |
-| Accessibility | critical flows operable with TalkBack and font scaling |
-| Offline | cached browsing, Favorites, and history function without connectivity |
-| Privacy | no account or Peglaona-operated collection in MVP |
+| Station selection feedback      | within 100 ms after tap (Loading state)                                          |
+| Catalog refresh                 | bounded and cancellable; never blocks playback                                   |
+| Browse scrolling                | no sustained jank on 60 Hz reference hardware                                    |
+| Background continuity           | playback continues with locked display under normal Android battery policy       |
+| Accessibility                   | critical flows operable with TalkBack and font scaling                           |
+| Offline                         | cached browsing, Favorites, and history function without connectivity            |
+| Privacy                         | no account or Peglaona-operated collection in MVP                                |
 
 ## 11. Acceptance criteria
 

@@ -9,6 +9,7 @@ enum class ThemeMode {
 data class AppSettings(
     val autoRefreshCatalog: Boolean = true,
     val keepScreenOn: Boolean = false,
+    val resumeOnBluetoothReconnect: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.System,
     val radioBrowserEnabled: Boolean = true,
     val iprdEnabled: Boolean = true,

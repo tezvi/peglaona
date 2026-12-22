@@ -1,12 +1,12 @@
 package com.peglaona.radio.data.remote.radiobrowser
 
+import com.peglaona.radio.domain.model.StationFilter
+import com.peglaona.radio.domain.model.StationSort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
-import com.peglaona.radio.domain.model.StationFilter
-import com.peglaona.radio.domain.model.StationSort
 import java.io.IOException
 import javax.inject.Inject
 
@@ -88,7 +88,8 @@ class RadioBrowserDataSource @Inject constructor(
                         if (response.isSuccessful) {
                             return@withContext response.body().orEmpty()
                         }
-                        lastFailure = IOException("Radio Browser request failed: ${response.code()}")
+                        lastFailure =
+                            IOException("Radio Browser request failed: ${response.code()}")
                         if (response.code() !in RETRYABLE_CODES || attempt == MAX_ATTEMPTS - 1) {
                             break
                         }
