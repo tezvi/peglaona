@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+    android:shortcutId="play_last_station"
+    android:enabled="true"
+    android:icon="@drawable/ic_launcher_play_foreground"
+    android:shortcutShortLabel="@string/routine_play_short_label"
+    android:shortcutLongLabel="@string/routine_play_long_label"
+    android:shortcutDisabledMessage="@string/routine_play_disabled">
+    <intent
+      android:action="com.peglaona.radio.action.PLAY_LAST"
+      android:targetClass="com.peglaona.radio.RoutinePlayActivity"
+      android:targetPackage="com.peglaona.radio"
+      android:data="peglaona-routine-play:" />
+  </shortcut>
+</shortcuts>

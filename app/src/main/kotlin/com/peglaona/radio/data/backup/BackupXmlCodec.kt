@@ -21,6 +21,11 @@ class BackupXmlCodec @Inject constructor() {
             startTag(null, SETTINGS)
             attribute(null, "autoRefreshCatalog", backup.settings.autoRefreshCatalog.toString())
             attribute(null, "keepScreenOn", backup.settings.keepScreenOn.toString())
+            attribute(
+                null,
+                "resumeOnBluetoothReconnect",
+                backup.settings.resumeOnBluetoothReconnect.toString(),
+            )
             attribute(null, "themeMode", backup.settings.themeMode.name)
             attribute(null, "radioBrowserEnabled", backup.settings.radioBrowserEnabled.toString())
             attribute(null, "iprdEnabled", backup.settings.iprdEnabled.toString())
@@ -60,6 +65,10 @@ class BackupXmlCodec @Inject constructor() {
                         val autoRefresh = parser.required("autoRefreshCatalog").toBooleanStrict()
                         val keepScreenOn =
                             parser.optional("keepScreenOn")?.toBooleanStrict() ?: false
+                        val resumeOnBluetoothReconnect =
+                            parser.optional("resumeOnBluetoothReconnect")
+                                ?.toBooleanStrict()
+                                ?: false
                         val theme = parser.required("themeMode").let { value ->
                             ThemeMode.entries.firstOrNull { it.name == value }
                                 ?: throw IllegalArgumentException("Invalid theme setting: $value")
@@ -77,6 +86,7 @@ class BackupXmlCodec @Inject constructor() {
                         settings = AppSettings(
                             autoRefreshCatalog = autoRefresh,
                             keepScreenOn = keepScreenOn,
+                            resumeOnBluetoothReconnect = resumeOnBluetoothReconnect,
                             themeMode = theme,
                             radioBrowserEnabled = radioBrowserEnabled,
                             iprdEnabled = iprdEnabled,

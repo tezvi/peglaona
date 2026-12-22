@@ -87,7 +87,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.peglaona.radio.R
 import com.peglaona.radio.domain.model.Station
-import com.peglaona.radio.domain.model.normalizeStationName
+import com.peglaona.radio.domain.model.stationInitial
 import com.peglaona.radio.service.playback.PlaybackStatus
 import com.peglaona.radio.ui.player.PlayerViewModel
 import kotlinx.coroutines.delay
@@ -116,6 +116,7 @@ fun StationList(
     totalStationCount: Int = stations.size,
     loadedOffset: Int = 0,
     seekToken: Int = 0,
+    scrollResetKey: Any? = null,
     initialScrollIndex: Int = 0,
     initialScrollOffset: Int = 0,
     onScrollPositionChanged: (Int, Int) -> Unit = { _, _ -> },
@@ -134,7 +135,7 @@ fun StationList(
             stations
         }
     }
-    val listState = remember(seekToken) {
+    val listState = remember(seekToken, scrollResetKey) {
         LazyListState(initialScrollIndex, initialScrollOffset)
     }
     val scope = rememberCoroutineScope()
@@ -256,7 +257,7 @@ fun StationList(
                 )
             },
     ) {
-        key(seekToken) {
+        key(seekToken, scrollResetKey) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -498,12 +499,6 @@ private fun AlphabetRail(
         }
     }
 }
-
-private fun String.stationInitial(): Char =
-    normalizeStationName(this)
-        .firstOrNull()
-        ?.uppercaseChar()
-        ?.takeIf { it in 'A'..'Z' } ?: '#'
 
 private val ALPHABET = listOf('#') + ('A'..'Z')
 

@@ -154,6 +154,7 @@ fun FavoritesScreen(
                 onToggleFavorite = viewModel::toggleFavorite,
                 onOpenDetails = { onOpenStation(it.id) },
                 alphabetNavigation = true,
+                scrollResetKey = query,
                 scrollRequest = shuffleScrollRequest,
             )
         }

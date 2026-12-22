@@ -366,7 +366,7 @@ class BrowseViewModel @Inject constructor(
                 }
                 window.update { StationWindow(page, sectionOffset, it.seekToken + 1) }
                 pageOffset = sectionOffset + page.size
-                hasMoreStations.value = page.size == PAGE_SIZE
+                hasMoreStations.value = pageOffset < filteredStationCount.value
             } catch (_: CancellationException) {
                 throw CancellationException("Station section load cancelled")
             } catch (_: Exception) {

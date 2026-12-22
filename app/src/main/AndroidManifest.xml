@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
 
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -8,6 +9,13 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <uses-permission
+    android:name="android.permission.BLUETOOTH"
+    android:maxSdkVersion="30" />
+  <uses-permission
+    android:name="android.permission.BLUETOOTH_CONNECT"
+    android:usesPermissionFlags="neverForLocation"
+    tools:targetApi="s" />
 
   <application
     android:name=".PeglaonaApplication"
@@ -26,6 +34,25 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <meta-data
+        android:name="android.app.shortcuts"
+        android:resource="@xml/shortcuts" />
+    </activity>
+    <activity
+      android:name=".RoutinePlayActivity"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="com.peglaona.radio.action.PLAY_LAST" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="com.peglaona.radio.action.PLAY_LAST" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="peglaona-routine-play" />
+      </intent-filter>
     </activity>
     <service
       android:name=".service.playback.PeglaonaPlaybackService"
@@ -36,11 +63,20 @@
         <action android:name="androidx.media3.session.MediaSessionService" />
       </intent-filter>
     </service>
+    <receiver
+      android:name=".service.playback.BluetoothReconnectReceiver"
+      android:enabled="true"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+        <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+        <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+      </intent-filter>
+    </receiver>
     <provider android:name="androidx.startup.InitializationProvider"
       android:authorities="${applicationId}.androidx-startup"
       android:exported="false"
-      tools:node="merge"
-      xmlns:tools="http://schemas.android.com/tools">
+      tools:node="merge">
       <meta-data
         android:name="androidx.work.WorkManagerInitializer"
         android:value="androidx.startup"

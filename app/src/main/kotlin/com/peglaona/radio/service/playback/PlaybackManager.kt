@@ -2,10 +2,6 @@ package com.peglaona.radio.service.playback
 
 import android.content.ComponentName
 import android.content.Context
-import android.net.Uri
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -18,6 +14,7 @@ import com.peglaona.radio.domain.repository.StationRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +29,7 @@ class PlaybackManager @Inject constructor(
     private val stationRepository: StationRepository,
     private val settingsRepository: SettingsRepository,
     private val streamMetadataStore: StreamMetadataStore,
+    private val bluetoothReconnectStore: BluetoothReconnectStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mutableState = MutableStateFlow(PlaybackUiState())
@@ -43,6 +41,8 @@ class PlaybackManager @Inject constructor(
     private var connection: ListenableFuture<MediaController>? = null
     private var sources: List<StreamSource> = emptyList()
     private var sourceIndex = 0
+    private var fadeNextPlayback = false
+    private var playbackRequestVersion = 0
 
     init {
         observeStreamMetadata()
@@ -50,6 +50,52 @@ class PlaybackManager @Inject constructor(
     }
 
     fun play(station: Station) {
+        playbackRequestVersion++
+        bluetoothReconnectStore.clear()
+        fadeNextPlayback = false
+        start(station)
+    }
+
+    fun resumeAfterBluetoothReconnect(stationId: String): Job? {
+        if (!settingsRepository.snapshot().resumeOnBluetoothReconnect) {
+            return null
+        }
+        val requestedAtVersion = playbackRequestVersion
+        return scope.launch {
+            if (
+                playbackRequestVersion != requestedAtVersion ||
+                !settingsRepository.snapshot().resumeOnBluetoothReconnect
+            ) {
+                return@launch
+            }
+            val station = stationRepository.getStation(stationId) ?: return@launch
+            if (playbackRequestVersion != requestedAtVersion) return@launch
+            fadeNextPlayback = true
+            start(station)
+        }
+    }
+
+    fun playLastStation(): Job {
+        val requestVersion = ++playbackRequestVersion
+        bluetoothReconnectStore.clear()
+        fadeNextPlayback = false
+        return scope.launch {
+            val stationId = settingsRepository.lastPlayedStationId() ?: return@launch
+            val station = stationRepository.getStation(stationId) ?: return@launch
+            if (requestVersion != playbackRequestVersion) return@launch
+
+            val activeController = controller
+            if (
+                activeController?.currentMediaItem?.mediaId == station.id &&
+                activeController.isPlaying
+            ) {
+                return@launch
+            }
+            start(station)
+        }
+    }
+
+    private fun start(station: Station) {
         streamMetadataStore.clear()
         settingsRepository.setLastPlayedStationId(station.id)
         currentStation = station
@@ -61,6 +107,9 @@ class PlaybackManager @Inject constructor(
     }
 
     fun togglePlayback() {
+        playbackRequestVersion++
+        bluetoothReconnectStore.clear()
+        fadeNextPlayback = false
         ensureConnected {
             if (it.isPlaying) {
                 it.pause()
@@ -71,6 +120,9 @@ class PlaybackManager @Inject constructor(
     }
 
     fun stop() {
+        playbackRequestVersion++
+        bluetoothReconnectStore.clear()
+        fadeNextPlayback = false
         streamMetadataStore.clear()
         controller?.stop()
         controller?.clearMediaItems()
@@ -124,11 +176,7 @@ class PlaybackManager @Inject constructor(
         sources = sources.takeIf(List<StreamSource>::isNotEmpty)
             ?: StreamTransportPolicy.sources(station)
         sourceIndex = 0
-        val metadata = MediaMetadata.Builder()
-            .setTitle(station.name)
-            .setArtist(station.country.takeIf(String::isNotBlank))
-            .setArtworkUri(station.faviconUrl?.let(Uri::parse))
-            .build()
+        val fadeAfterReconnect = fadeNextPlayback
         val source = sources.firstOrNull()
         if (source == null) {
             mutableState.value = PlaybackUiState(
@@ -137,9 +185,10 @@ class PlaybackManager @Inject constructor(
                 errorMessage = "The station has no usable stream URL.",
             )
             pendingStation = null
+            fadeNextPlayback = false
             return
         }
-        playSource(station, source, metadata, autoplay = true)
+        playSource(station, source, fadeAfterReconnect, autoplay = true)
         pendingStation = null
         scope.launch { stationRepository.recordStationClick(station.id) }
     }
@@ -147,25 +196,17 @@ class PlaybackManager @Inject constructor(
     private fun playSource(
         station: Station,
         source: StreamSource,
-        metadata: MediaMetadata,
+        fadeAfterReconnect: Boolean,
         autoplay: Boolean,
     ) {
-        val mediaItem = MediaItem.Builder()
-            .setMediaId(station.id)
-            .setUri(source.url)
-            .apply {
-                if (source.transport == StreamTransport.Hls) {
-                    setMimeType(MIME_TYPE_HLS)
-                }
-            }
-            .setMediaMetadata(metadata)
-            .build()
+        val mediaItem = StationMediaItemFactory.build(station, source, fadeAfterReconnect)
 
         controller?.apply {
             setMediaItem(mediaItem)
             prepare()
             if (autoplay) play() else pause()
         }
+        fadeNextPlayback = false
         pendingStation = null
     }
 
@@ -176,15 +217,19 @@ class PlaybackManager @Inject constructor(
             sources = sources,
             errorCode = error.errorCode,
         ) ?: return false
-        val metadata = controller?.currentMediaItem?.mediaMetadata
-            ?: MediaMetadata.Builder().setTitle(station.name).build()
+        val fadeAfterReconnect =
+            controller?.currentMediaItem
+                ?.mediaMetadata
+                ?.extras
+                ?.getBoolean(BLUETOOTH_RECONNECT_FADE_EXTRA)
+                ?: false
         sourceIndex = nextIndex
         mutableState.value = mutableState.value.copy(
             status = PlaybackStatus.Reconnecting,
             errorMessage = null,
         )
         streamMetadataStore.clear()
-        playSource(station, sources[nextIndex], metadata, autoplay = true)
+        playSource(station, sources[nextIndex], fadeAfterReconnect, autoplay = true)
         return true
     }
 
@@ -214,12 +259,7 @@ class PlaybackManager @Inject constructor(
                     )
                     return@launch
                 }
-                val metadata = MediaMetadata.Builder()
-                    .setTitle(station.name)
-                    .setArtist(station.country.takeIf(String::isNotBlank))
-                    .setArtworkUri(station.faviconUrl?.let(Uri::parse))
-                    .build()
-                playSource(station, source, metadata, autoplay = false)
+                playSource(station, source, fadeAfterReconnect = false, autoplay = false)
             } else {
                 val currentUri = controller?.currentMediaItem
                     ?.localConfiguration
@@ -262,7 +302,13 @@ class PlaybackManager @Inject constructor(
         val status = when {
             player.playerError != null -> PlaybackStatus.Error
             player.playbackState == Player.STATE_BUFFERING -> {
-                if (player.isLoading) PlaybackStatus.Buffering else PlaybackStatus.Reconnecting
+                when {
+                    player.isLoading -> PlaybackStatus.Buffering
+                    mutableState.value.status == PlaybackStatus.Reconnecting ->
+                        PlaybackStatus.Reconnecting
+
+                    else -> PlaybackStatus.Loading
+                }
             }
             player.isPlaying -> PlaybackStatus.Playing
             player.playWhenReady -> PlaybackStatus.Loading
@@ -277,7 +323,4 @@ class PlaybackManager @Inject constructor(
         )
     }
 
-    private companion object {
-        const val MIME_TYPE_HLS = MimeTypes.APPLICATION_M3U8
-    }
 }

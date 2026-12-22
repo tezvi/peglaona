@@ -1,6 +1,9 @@
 package com.peglaona.radio.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peglaona.radio.BuildConfig
@@ -66,6 +72,8 @@ fun SettingsScreen(
     }
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
     var showAbout by remember { mutableStateOf(false) }
+    var showBluetoothPermissionDenied by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -73,6 +81,26 @@ fun SettingsScreen(
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> pendingImport = uri }
+    val bluetoothPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.setResumeOnBluetoothReconnect(true)
+        } else {
+            showBluetoothPermissionDenied = true
+        }
+    }
+    val hasBluetoothPermission =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.BLUETOOTH_CONNECT,
+            ) == PackageManager.PERMISSION_GRANTED
+    LaunchedEffect(state.settings.resumeOnBluetoothReconnect, hasBluetoothPermission) {
+        if (state.settings.resumeOnBluetoothReconnect && !hasBluetoothPermission) {
+            viewModel.setResumeOnBluetoothReconnect(false)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -254,6 +282,22 @@ fun SettingsScreen(
             Text(stringResource(R.string.sound_effects))
         }
         SettingSwitch(
+            title = stringResource(R.string.resume_on_bluetooth_reconnect),
+            description = stringResource(R.string.resume_on_bluetooth_reconnect_description),
+            checked = state.settings.resumeOnBluetoothReconnect,
+            onCheckedChange = { enabled ->
+                if (
+                    enabled &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    !hasBluetoothPermission
+                ) {
+                    bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                } else {
+                    viewModel.setResumeOnBluetoothReconnect(enabled)
+                }
+            },
+        )
+        SettingSwitch(
             title = stringResource(R.string.keep_screen_on),
             description = stringResource(R.string.keep_screen_on_description),
             checked = state.settings.keepScreenOn,
@@ -344,6 +388,19 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { pendingImport = null }) {
                     Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showBluetoothPermissionDenied) {
+        AlertDialog(
+            onDismissRequest = { showBluetoothPermissionDenied = false },
+            title = { Text(stringResource(R.string.bluetooth_permission_title)) },
+            text = { Text(stringResource(R.string.bluetooth_permission_message)) },
+            confirmButton = {
+                TextButton(onClick = { showBluetoothPermissionDenied = false }) {
+                    Text(stringResource(R.string.close))
                 }
             },
         )

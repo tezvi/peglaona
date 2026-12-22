@@ -20,6 +20,10 @@ and app preferences on the device.
   Played.
 - Play streams in the foreground or background with Android's system media
   controls and notification.
+- Optionally resume a disconnect-interrupted station when the same Bluetooth
+  audio device reconnects, with a short fade-in to prevent a loud start.
+- Expose a Play shortcut that Samsung Modes and Routines can run to resume the
+  last station silently in the background.
 - Inspect station artwork, stream metadata, health information, popularity,
   local activity, and technical details.
 - Pool Radio Browser and IPRD into a bounded local catalog with deduplication,

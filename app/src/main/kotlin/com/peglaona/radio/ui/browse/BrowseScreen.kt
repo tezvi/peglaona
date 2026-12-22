@@ -212,6 +212,7 @@ fun BrowseScreen(
                 totalStationCount = state.filteredStationCount,
                 loadedOffset = state.loadedOffset,
                 seekToken = state.seekToken,
+                scrollResetKey = state.filter,
                 initialScrollIndex = state.savedScrollIndex,
                 initialScrollOffset = state.savedScrollOffset,
                 onScrollPositionChanged = viewModel::saveScrollPosition,

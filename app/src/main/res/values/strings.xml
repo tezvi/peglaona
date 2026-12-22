@@ -41,6 +41,9 @@
   <string name="retry">Retry</string>
   <string name="pause">Pause</string>
   <string name="play">Play</string>
+  <string name="routine_play_short_label">Play Peglaona</string>
+  <string name="routine_play_long_label">Play the last station</string>
+  <string name="routine_play_disabled">Play last station is unavailable</string>
   <string name="stop">Stop</string>
   <string name="live">Live</string>
   <string name="loading">Loading</string>
@@ -71,6 +74,10 @@
   <string name="keep_screen_on">Keep screen on</string>
   <string name="keep_screen_on_description">Prevent the screen from dimming or turning off while Peglaona is in the foreground.</string>
   <string name="sound_effects">Equalizer &amp; sound effects</string>
+  <string name="resume_on_bluetooth_reconnect">Resume on Bluetooth reconnect</string>
+  <string name="resume_on_bluetooth_reconnect_description">When the Bluetooth audio device used for playback reconnects, automatically resume the last station with a short fade-in.</string>
+  <string name="bluetooth_permission_title">Bluetooth access required</string>
+  <string name="bluetooth_permission_message">Peglaona needs Nearby devices permission to identify the exact Bluetooth audio device and avoid resuming for a different device.</string>
   <string name="enable_equalizer">Enable equalizer</string>
   <string name="equalizer">Equalizer</string>
   <string name="presets">Presets</string>

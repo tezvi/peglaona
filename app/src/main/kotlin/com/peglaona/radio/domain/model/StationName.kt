@@ -12,3 +12,9 @@ fun normalizeStationName(value: String): String =
         .replace(Regex("\\s+"), " ")
         .trim()
 
+fun String.stationInitial(): Char =
+    normalizeStationName(this)
+        .firstOrNull()
+        ?.uppercaseChar()
+        ?.takeIf { it in 'A'..'Z' } ?: '#'
+
